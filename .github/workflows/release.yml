@@ -53,7 +53,7 @@ jobs:
           test "$(stat -c%s patch-6.6.9.zip)" -eq "$size"
           echo "$hash  patch-6.6.9.zip" | sha256sum -c -
           fetch_file dist/Linggango-ZH-Setup.zip Linggango-ZH-Setup.zip
-          setup=d273e6d08bf1a79054ab7492b77ab956d9a5276bf81a0d92b9c2fc891fe0cba4
+          setup=ae79a261fc029275b2331dc6ff3c1921a625f0c1b088fd5b16ab1022892b53f0
           echo "$setup  Linggango-ZH-Setup.zip" | sha256sum -c -
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Already published $tag"
@@ -67,6 +67,8 @@ jobs:
           3. 在 HMCL 对应版本的高级设置里找到「自定义命令」，将命令粘贴到「游戏启动前执行命令」并保存。已有命令请保留。
 
           已配置过的玩家直接启动即可。可在版本目录的 .linggango-zh/last-check.txt 查看最近检查结果。断网时沿用本地版本。
+
+          更新器 1.1 修正了备用下载地址，并缓存已验证的补丁。曾用最早的 1.0 安装器的玩家可运行本版安装器一次以更新程序，已设置的启动命令可沿用。汉化增量由更新器自动获取。
 
           本系列补齐开局戒指、施法资源、首领组队和饰品说明。6.6.9.txt 与 patch-6.6.9.zip 由更新器读取，无需手动安装。补丁清单已签名，Windows 安装程序未做代码签名。
           DOC

@@ -4,9 +4,11 @@ Linggango 6.6.9 非官方简体中文增量更新，适用于 Windows、HMCL 和
 
 **[下载自动更新器](https://github.com/xiaojian7527/Linggango-ZH/raw/refs/heads/main/dist/Linggango-ZH-Setup.zip)** · [发行说明与文件校验值](https://github.com/xiaojian7527/Linggango-ZH/releases/latest)
 
+首次安装请使用上方链接。早期 r1 安装器用户可以运行新安装器一次来修复程序备用下载地址，之前粘贴的命令继续有效。普通汉化补丁将自动获取。
+
 ## 首次设置
 
-1. 退出游戏，解压下载的 ZIP，打开 `Linggango-ZH-Setup.exe`。安装器未做 Windows 代码签名，安装包 ZIP 的 SHA-256 为 `d273e6d08bf1a79054ab7492b77ab956d9a5276bf81a0d92b9c2fc891fe0cba4`。
+1. 退出游戏，解压下载的 ZIP，打开 `Linggango-ZH-Setup.exe`。安装器未做 Windows 代码签名，安装包 ZIP 的 SHA-256 为 `ae79a261fc029275b2331dc6ff3c1921a625f0c1b088fd5b16ab1022892b53f0`。
 2. 核对版本目录，点「安装并检查」。自动查找失败时，将包含 mods、config 和 kubejs 的版本文件夹拖入窗口。
 3. 点击「复制启动命令」。在 HMCL 中打开该实例的 **高级设置 → 自定义命令 → 游戏启动前执行命令**，粘贴并保存。只为此实例配置，若继承全局设置请切换到实例设置。已有其他命令时请先保留原配置，再安排两者按顺序执行。
 4. 以后直接从 HMCL 启动。安装包不用保留，无需 GitHub 账号或额外登录。
