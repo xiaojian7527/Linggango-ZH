@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           fetch_file() {
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$1?ref=$GITHUB_SHA" > "$2"
+            curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --retry-all-errors --max-time 20 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/$1" -o "$2"
           }
           fetch_file channel/6.6.9.txt 6.6.9.txt
           cat > public.pem <<'KEY'
