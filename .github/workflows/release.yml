@@ -1,0 +1,74 @@
+name: Publish signed Linggango 6.6.9 update
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'channel/6.6.9.txt'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linggango-669-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'xiaojian7527/Linggango-ZH' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the pinned installer and signed channel before publishing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          fetch_file() {
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$1?ref=$GITHUB_SHA" > "$2"
+          }
+          fetch_file channel/6.6.9.txt 6.6.9.txt
+          cat > public.pem <<'KEY'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvIgVrK5OXH6Q+xp7jOIf
+          /pWhwiML60v8o/VHmKbHUDqgf/mOvZQ+nz6KerWoufB3hzkD54waHHr6MUqGyQcb
+          Z4R9jxpCudzy6w15I9QKZqNmzWc9pR3lo4eOBsMCGHheHz2S1k81vAjfy2s12CQu
+          eHjSw1QXgqOSftCGJUOoNPQsohcg5dJAYHZ83NqaHusGB1z5Nl/JyoTmxOh5ugmB
+          xDAOS01apnoNy7TEJJ2qfU5TNSzyVJxgDmtzLvyrGwLrYjAmYZ9lGMPI/C6Bu4Tt
+          lLDSXLfDyniSIfY0Zm+P9eJ1JY7c3BDlXegxT2kCB++t9pVVT6iX8FdtHsdbsJ8C
+          g5l5DS4t5nmbfZjmdcibw8Qio9oy7R/+GWFIqHG/yKDt9WHhaqUU6PLHinCcFxq2
+          bgqqJWGAEhemLtrb77LNVzXnQ+NDjisxnCaYVR9XqboOjPgqfH3TpnqIUu5M2E1O
+          c6bztbed9aGUwVJZ6JlS9ZVewoRBw5IFjbkxySuvQ0l5AgMBAAE=
+          -----END PUBLIC KEY-----
+          KEY
+          head -n 1 6.6.9.txt | tr -d '\n' > signed
+          sed -n '2p' 6.6.9.txt | base64 --decode > signature
+          openssl dgst -sha256 -verify public.pem -signature signature signed
+          grep -Eq '^LGZH1 6\.6\.9 [1-9][0-9]{0,7} [1-9][0-9]{0,7} [0-9a-f]{64}$' signed
+          read -r proto version serial size hash < 6.6.9.txt
+          tag="zh-6.6.9-r$serial"
+          fetch_file "channel/6.6.9/r$serial.zip" patch-6.6.9.zip
+          test "$(stat -c%s patch-6.6.9.zip)" -eq "$size"
+          echo "$hash  patch-6.6.9.zip" | sha256sum -c -
+          fetch_file dist/Linggango-ZH-Setup.zip Linggango-ZH-Setup.zip
+          setup=d273e6d08bf1a79054ab7492b77ab956d9a5276bf81a0d92b9c2fc891fe0cba4
+          echo "$setup  Linggango-ZH-Setup.zip" | sha256sum -c -
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Already published $tag"
+            exit 0
+          fi
+          cat > notes.md <<'DOC'
+          **首次使用请下载下方的 Linggango-ZH-Setup.zip。** 适用于 Windows、HMCL 和已有的 Linggango 6.6.9 中文客户端。
+
+          1. 退出游戏，解压 ZIP，双击 Linggango-ZH-Setup.exe。
+          2. 选对游戏目录，点「安装并检查」，再点「复制启动命令」。
+          3. 在 HMCL 对应版本的高级设置里找到「自定义命令」，将命令粘贴到「游戏启动前执行命令」并保存。已有命令请保留。
+
+          已配置过的玩家直接启动即可。可在版本目录的 .linggango-zh/last-check.txt 查看最近检查结果。断网时沿用本地版本。
+
+          本系列补齐开局戒指、施法资源、首领组队和饰品说明。6.6.9.txt 与 patch-6.6.9.zip 由更新器读取，无需手动安装。补丁清单已签名，Windows 安装程序未做代码签名。
+          DOC
+          printf '\n安装包 ZIP 的 SHA-256 为 `%s`。\n' "$setup" >> notes.md
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Linggango 6.6.9 · 汉化自动更新 r$serial" --notes-file notes.md Linggango-ZH-Setup.zip 6.6.9.txt patch-6.6.9.zip
